@@ -1,0 +1,121 @@
+@page "/"
+
+@using Shield.SmartFileProcessor.UIBlazorWpf.ViewModels
+@inject MainViewModel VM
+
+
+
+<MudContainer MaxWidth="MaxWidth.Large">
+            <MudPaper Class="pa-6 mt-6">
+        <MudText Typo="Typo.h5" Color="Color.Primary">FileProcessor</MudText>
+        <MudDivider Class="mb-4" />
+
+        <MudGrid>
+    <!-- Левая часть: Основной функционал -->
+    <MudItem xs="12" md="8">
+            <MudStack Spacing="2">
+                <MudTextField Label="Prompt"
+                Lines="7"
+                Variant="Variant.Outlined"
+                @bind-Value="VM.Prompt"
+                Required="true"
+                RequiredError="Пожалуйста, заполните Prompt"
+                Class="mt-0" />
+
+                <MudStack Row Spacing="2" AlignItems="AlignItems.Center" Class="mb-2">
+                    <MudButton Variant="Variant.Outlined" Color="Color.Info" OnClick="VM.PickFolderAndLoadFilesAsync"
+                    StartIcon="@Icons.Material.Filled.Folder" Style=@(string.IsNullOrEmpty(VM.SelectedFolder) ? "width:100%;" : "width:50%;")>
+                        Выбрать директорию
+                    </MudButton>
+                    @if (!string.IsNullOrEmpty(VM.SelectedFolder))
+                    {
+                        <MudText Typo="Typo.body2" Class="ml-2" Style="word-break: break-all;">
+                            @VM.SelectedFolder
+                        </MudText>
+                    }
+                </MudStack>
+
+                <MudButton Variant="Variant.Filled" Color="Color.Info"
+                OnClick="VM.StartOrStopProcessingAsync"
+                Disabled="@(!VM.SelectedFiles.Any() || string.IsNullOrWhiteSpace(VM.Prompt))"
+                EndIcon="@Icons.Material.Filled.PlayArrow"
+                Class="mb-4">
+                    @(VM.IsProcessing ? "Стоп" : "Старт")
+                </MudButton>
+
+                <MudText Typo="Typo.subtitle2" Class="mb-2">Выбранные файлы:</MudText>
+                <MudTable Dense="true" Bordered="true" Items="VM.SelectedFiles" Style="max-height:250px; overflow-y:auto;">
+                    <HeaderContent>
+                        <MudTh>Файл</MudTh>
+                    </HeaderContent>
+                    <RowTemplate>
+                        <MudTd DataLabel="Файл">@context</MudTd>
+                    </RowTemplate>
+                </MudTable>
+
+                @if (VM.Results.Any())
+                {
+                    <MudText Typo="Typo.h6" Class="mt-4 mb-2">Результаты</MudText>
+                    <MudTable Bordered="true" Dense="true" Items="VM.Results" Style="max-height:300px; overflow-y:auto; overflow-x:auto;">
+                        <HeaderContent>
+                            <MudTh>Файл</MudTh>
+                            <MudTh>Ответ</MudTh>
+                        </HeaderContent>
+                        <RowTemplate>
+                            <MudTd DataLabel="Файл" Style="width:25%;word-break:break-all">@context.File</MudTd>
+                            <MudTd DataLabel="Ответ" Style="word-break:break-all">@context.Result</MudTd>
+                        </RowTemplate>
+                    </MudTable>
+
+                    <MudButton Variant="Variant.Filled" Color="Color.Success"
+                               OnClick="VM.SaveResultsWithPickerAsync"
+                               Class="mt-2">
+                        Сохранить результаты в Excel
+                    </MudButton>
+                }
+            </MudStack>
+    </MudItem>
+
+    <!-- Правая часть: Консоль -->
+    <MudItem xs="12" md="4">
+        <MudCard Elevation="8" Class="h-100 d-flex flex-column">
+            <MudCardHeader>
+                <MudText Typo="Typo.h6" Class="d-flex justify-content-between">
+                    <MudText>Консоль</MudText>
+                    @if (VM.IsProcessing)
+                    {
+                        <MudProgressCircular Color="Color.Info" Size="Size.Small" Indeterminate="true" />
+                    }
+                </MudText>
+            </MudCardHeader>
+            <MudCardContent Class="pa-0" Style="flex: 1 1 auto; overflow-y: auto;">
+
+                @if (VM.IsProcessing)
+                {
+                    <MudProgressLinear Value="@(VM.ProgressPercent)" BufferValue="100" Color="Color.Info" Class="mb-2" />
+                }
+
+                @if (!string.IsNullOrWhiteSpace(VM.StatusMessage))
+                {
+                    <MudPaper Class="pa-2 m-2" Elevation="0" Style="background: rgba(255,229,100,0.1);">
+                        <MudText Typo="Typo.body2" Style="white-space: pre-wrap; font-family: monospace; font-size:12px; word-break:break-all;">
+                            @VM.StatusMessage
+                        </MudText>
+                    </MudPaper>
+                }
+                
+            </MudCardContent>
+        </MudCard>
+    </MudItem>
+</MudGrid>
+
+</MudPaper>
+</MudContainer>
+    
+@code {
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender)
+            VM.StateHasChangedAction = StateHasChanged;
+    }
+}

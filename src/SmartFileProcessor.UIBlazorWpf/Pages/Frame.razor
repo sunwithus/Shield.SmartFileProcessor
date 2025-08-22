@@ -1,0 +1,36 @@
+@page "/frame"
+
+@using Microsoft.Extensions.Configuration
+@inject IConfiguration conf
+
+<PageTitle>🗪 Web-chat</PageTitle>
+
+<MudContainer>
+    <MudText Typo="Typo.h5">Чат с ֎🇦🇮 => 👦 ❝❞ 🤖 (BaseAddress is @BaseAddress)</MudText>
+    <MudDivider />
+    <br />
+    <MudPaper Style="height: 84vh;">
+        <iframe id="inlineFrame"
+        title="Inline Frame"
+        src="@BaseAddress"
+        style="border: none;"
+        seamless>
+            <p>Твой браузер устарел для отображения элемента iframe</p>
+        </iframe>
+    </MudPaper>
+</MudContainer>
+
+@code{
+    string BaseAddress = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync();
+        
+        BaseAddress = conf.GetValue<string>("AiBaseAddress") ?? "";
+
+        Uri uri = new Uri(BaseAddress);
+        BaseAddress = $"{uri.Scheme}://{uri.DnsSafeHost}:{uri.Port}";
+    }
+
+}

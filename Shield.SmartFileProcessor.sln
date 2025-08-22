@@ -1,0 +1,56 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{80061E7D-39AB-4EDB-82CF-B3C510BF67D0}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SmartFileProcessor.Core", "src\SmartFileProcessor.Core\SmartFileProcessor.Core.csproj", "{44D40CDE-91FA-49DB-969C-BBC1F5F3A39D}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SmartFileProcessor.Infrastructure", "src\SmartFileProcessor.Infrastructure\SmartFileProcessor.Infrastructure.csproj", "{42D0D4C8-20C1-4D45-8458-9647544287DE}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{BAEE3BC2-5834-4179-8A10-254E770B8DB9}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "SmartFileProcessor.UnitTests", "SmartFileProcessor.UnitTests", "{B71AB8B4-EAD5-4179-BE9F-B08A2B9C120A}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "SmartFileProcessor.IntegrationTests", "SmartFileProcessor.IntegrationTests", "{AB529067-D083-4650-BD0B-B5E527B0A574}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{0BD76450-63DA-4D03-B324-5A22B35276C6}"
+	ProjectSection(SolutionItems) = preProject
+		.editorconfig = .editorconfig
+		.gitignore = .gitignore
+		README.md = README.md
+	EndProjectSection
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SmartFileProcessor.UIBlazorWpf", "src\SmartFileProcessor.UIBlazorWpf\SmartFileProcessor.UIBlazorWpf.csproj", "{0FE5732E-0569-4C3B-9B8C-B3EEDB50F14D}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{44D40CDE-91FA-49DB-969C-BBC1F5F3A39D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{44D40CDE-91FA-49DB-969C-BBC1F5F3A39D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{44D40CDE-91FA-49DB-969C-BBC1F5F3A39D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{44D40CDE-91FA-49DB-969C-BBC1F5F3A39D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{42D0D4C8-20C1-4D45-8458-9647544287DE}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{42D0D4C8-20C1-4D45-8458-9647544287DE}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{42D0D4C8-20C1-4D45-8458-9647544287DE}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{42D0D4C8-20C1-4D45-8458-9647544287DE}.Release|Any CPU.Build.0 = Release|Any CPU
+		{0FE5732E-0569-4C3B-9B8C-B3EEDB50F14D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{0FE5732E-0569-4C3B-9B8C-B3EEDB50F14D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{0FE5732E-0569-4C3B-9B8C-B3EEDB50F14D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{0FE5732E-0569-4C3B-9B8C-B3EEDB50F14D}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{44D40CDE-91FA-49DB-969C-BBC1F5F3A39D} = {80061E7D-39AB-4EDB-82CF-B3C510BF67D0}
+		{42D0D4C8-20C1-4D45-8458-9647544287DE} = {80061E7D-39AB-4EDB-82CF-B3C510BF67D0}
+		{B71AB8B4-EAD5-4179-BE9F-B08A2B9C120A} = {BAEE3BC2-5834-4179-8A10-254E770B8DB9}
+		{AB529067-D083-4650-BD0B-B5E527B0A574} = {BAEE3BC2-5834-4179-8A10-254E770B8DB9}
+		{0FE5732E-0569-4C3B-9B8C-B3EEDB50F14D} = {80061E7D-39AB-4EDB-82CF-B3C510BF67D0}
+	EndGlobalSection
+EndGlobal

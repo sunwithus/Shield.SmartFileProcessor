@@ -1,0 +1,29 @@
+@inherits LayoutComponentBase
+<MudLayout>
+    <MudAppBar Elevation="1" Style="background-color:lightskyblue;">
+        <!--<MudIconButton Icon="@Icons.Material.Filled.Menu" Color="Color.Inherit" Edge="Edge.Start" OnClick="@((e) => DrawerToggle())" />-->
+        <NavMenu />
+    </MudAppBar>
+
+    <MudMainContent Class="mt-16 pa-4" Style="align-items:center; width:100%; margin: auto; position:absolute;">
+        <MudText Style="align-items:center; min-width:750px; margin: auto;" Typo="Typo.body1">
+            @Body
+        </MudText>
+    </MudMainContent>
+</MudLayout>
+
+
+
+@code {
+    private bool _drawerOpen = true;
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+    }
+
+    private void DrawerToggle()
+    {
+        _drawerOpen = !_drawerOpen;
+    }
+}

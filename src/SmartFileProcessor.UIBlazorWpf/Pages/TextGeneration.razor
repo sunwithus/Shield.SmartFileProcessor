@@ -1,0 +1,159 @@
+@*TextGeneration.razor*@
+@page "/text-generation"
+@using Shield.SmartFileProcessor.Core.Services
+@using Shield.SmartFileProcessor.Core.Contracts
+@using Shield.SmartFileProcessor.Infrastructure.AiProviders
+@inject IAiService AiService // сервис, который инкапсулирует работу с Kernel
+
+<MudContainer MaxWidth="MaxWidth.Large">
+    <MudPaper Class="pa-6 mt-6">
+        <MudText Typo="Typo.h5" Color="Color.Primary">Варианты генерации (Semantic Kernel + LLM)</MudText>
+        <MudDivider Class="mb-4" />
+
+        <MudTextField @bind-Value="_prompt"
+                      Label="Prompt"
+                      Required="true"
+                      Lines="7"
+                      Variant="Variant.Outlined"
+                      FullWidth="true"
+                      Margin="Margin.Dense"
+                      Class="mt-1" />
+        
+        <MudStack Row="true" Spacing="2" Class="mb-2 mt-2">
+            <MudButton Color="Color.Info" OnClick="GenViaChatStandard" Disabled="_isBusy" Size="Size.Small" Style="text-transform:none" Variant="Variant.Outlined">
+                ChatMessageContent<br/>[обычно]
+            </MudButton>
+            <MudButton Color="Color.Info" OnClick="GenViaChatRoles" Disabled="_isBusy" Size="Size.Small" Style="text-transform:none" Variant="Variant.Outlined">
+                ChatMessageContent<br/>[с ролями]
+            </MudButton>
+            <MudButton Color="Color.Info" OnClick="GenViaChatCustom" Disabled="_isBusy" Size="Size.Small" Style="text-transform:none" Variant="Variant.Outlined">
+                ChatMessageContent<br/>[кастом-история]
+            </MudButton>
+            <MudButton Color="Color.Info" OnClick="GenViaKernelFunction" Disabled="_isBusy" Size="Size.Small" Style="text-transform:none" Variant="Variant.Outlined">
+                KernelFunction<br /> с атрибутом
+            </MudButton>
+            <MudButton Color="Color.Info" OnClick="GenViaPromptInvokeAsync" Disabled="_isBusy" Size="Size.Small" Style="text-transform:none" Variant="Variant.Outlined">
+                InvokeAsync<br/>(prompt)
+            </MudButton>
+            <MudButton Color="Color.Info" OnClick="GenViaKernelFunctionInvokeAsync" Disabled="_isBusy" Size="Size.Small" Style="text-transform:none" Variant="Variant.Outlined">
+                InvokeAsync<br/>(KernelFunction)
+            </MudButton>
+            <MudButton Color="Color.Info" OnClick="GenViaPromptStreamingAsync" Disabled="_isBusy" Size="Size.Small" Style="text-transform:none" Variant="Variant.Outlined">
+                InvokeStreaming<br/>(prompt)
+            </MudButton>
+        </MudStack>
+    </MudPaper>
+
+    <MudPaper Class="pa-6 mt-6">
+        <MudText Typo="Typo.subtitle1">Ответ:</MudText>
+        <MudText Typo="Typo.body1" Style="white-space: pre-wrap">@_result</MudText>
+        <MudDivider />
+        <MudText Typo="Typo.caption" Style="opacity: 0.5;">Время: @_timeElapsed сек.  |  Метод: @_lastMethod</MudText>
+    </MudPaper>
+</MudContainer>
+
+@code {
+    private string _prompt = "";
+    private string? _result;
+    private double _timeElapsed = 0;
+    private bool _isBusy = false;
+    private string _lastMethod = "";
+
+    // 1. Генерация через IAiService.GenerateAsync (обычный способ — без ролей)
+    private async Task GenViaChatStandard()
+    {
+        await GenWrap("GenerateAsync", async () => await AiService.GenerateAsync(_prompt));
+    }
+
+    // 2. ChatCompletionService — c ролями
+    private async Task GenViaChatRoles()
+    {
+        await GenWrap("Chat с ролями", async () =>
+            await AiService.GenerateChatWithRolesAsync(_prompt, systemMessage: "Вы эксперт по российскому законодательству.", cancellationToken: default)
+        );
+    }
+
+    // 3. ChatCompletionService — custom чат-история
+    private async Task GenViaChatCustom()
+    {
+        await GenWrap("Chat Custom История", async () =>
+            await AiService.GenerateChatWithCustomHistoryAsync(_prompt, cancellationToken: default)
+        );
+    }
+
+    // 4. KernelFunction с аннотациями
+    private async Task GenViaKernelFunction() =>
+        await GenWrap("C# KernelFunction", async () => await AiService.GenerateWithKernelFunctionAsync(_prompt));
+
+    // 5. Прямой prompt через InvokeAsync (CreateFunctionFromPrompt)
+    private async Task GenViaPromptInvokeAsync() =>
+        await GenWrap("Prompt + Variables", async () =>
+        {
+            var variables = new Dictionary<string, object> { ["input"] = _prompt };
+            var template = "Ты краткий помощник. Ответь чётко на: {{$input}}";
+            return await AiService.GenerateWithVariablesAsync(template, variables);
+        });
+
+    // 6. Prompt KernelFunction через InvokeAsync
+    private async Task GenViaKernelFunctionInvokeAsync()
+    {
+        await GenWrap("Prompt KernelFunction", async () =>
+            await AiService.GenerateWithPromptFunctionAsync(_prompt)
+        );
+    }
+
+    // 7. Стриминговый prompt через InvokeStreamingAsync
+    private async Task GenViaPromptStreamingAsync()
+    {
+        await GenWrapStreaming("InvokeStreamingAsync (prompt)", async progress =>
+            await AiService.GenerateWithPromptStreamingAsync(_prompt, progress)
+        );
+    }
+    private async Task GenWrapStreaming(string method, Func<Action<string>, Task<string>> act)
+    {
+        if (string.IsNullOrWhiteSpace(_prompt)) return;
+        _isBusy = true;
+        _result = "";
+        _lastMethod = method;
+        var t0 = DateTime.UtcNow;
+        try
+        {
+            // Передаем лямбду, обновляющую _result и делающую StateHasChanged
+            _result = await act(partial =>
+            {
+                _result = partial;
+                InvokeAsync(StateHasChanged); // потокобезопасно обновит UI
+            });
+        }
+        catch (Exception ex)
+        {
+            _result = $"Ошибка: {ex.Message}";
+        }
+        _isBusy = false;
+        _timeElapsed = (DateTime.UtcNow - t0).TotalSeconds;
+        StateHasChanged();
+    }
+
+
+    // Обеспечивает общий интерфейс с обработкой busy/measure time/error
+    private async Task GenWrap(string method, Func<Task<string>> act)
+    {
+        if (string.IsNullOrWhiteSpace(_prompt)) return;
+        _isBusy = true;
+        _result = "";
+        _lastMethod = method;
+        var t0 = DateTime.UtcNow;
+        try
+        {
+            _result = await act();
+        }
+        catch (Exception ex)
+        {
+            _result = $"Ошибка: {ex.Message}";
+        }
+        _isBusy = false;
+        _timeElapsed = (DateTime.UtcNow - t0).TotalSeconds;
+        StateHasChanged();
+    }
+}
+
